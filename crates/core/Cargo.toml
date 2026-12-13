@@ -28,3 +28,6 @@ criterion.workspace = true
 [lib]
 bench = false
 
+[[bench]]
+name = "core"
+harness = false

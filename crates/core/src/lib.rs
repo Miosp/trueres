@@ -8,10 +8,12 @@
 mod block_grid;
 pub mod crop;
 pub mod dct;
+pub mod descale;
 mod detail;
 pub mod detect;
 pub mod plane;
 pub mod proportional;
+pub mod quant_consistency;
 pub mod resample;
 mod stats;
 #[cfg(feature = "synth")]
@@ -20,6 +22,11 @@ mod weighted;
 
 pub use crop::{
     BarTolerance, Letterbox, Rect, content_rect, content_rect_with, stable_content_rect,
+};
+pub use descale::{
+    AxisFitter, AxisVerification, CandidateFit, DEFAULT_CONFIRM_DIP_RATIO, DEFAULT_KERNELS,
+    DEFAULT_MAX_CONFIRM_RELATIVE_ERROR, KernelCurve, SearchParams, Verification, descale,
+    error_curve, round_trip, round_trip_unless, verify,
 };
 pub use detect::{
     Analysis, Axis, AxisResult, Candidate, Decision, Detector, DetectorParams, InputCodec,
