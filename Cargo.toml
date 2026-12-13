@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/core", "crates/media", "crates/dataset"]
+members = ["crates/core", "crates/media", "crates/dataset", "crates/engine"]
 
 [workspace.package]
 version = "0.1.0"
@@ -10,6 +10,7 @@ license = "MIT OR Apache-2.0"
 
 [workspace.dependencies]
 trures-core = { path = "crates/core" }
+trures-media = { path = "crates/media" }
 rustdct = "0.7.1"
 rayon = "1.12"
 multiversion = "0.8"
@@ -29,6 +30,7 @@ zip = { version = "9.9", default-features = false, features = ["deflate-flate2-z
 tar = { version = "0.4.46", default-features = false }
 lzma-rust2 = { version = "0.26.1", default-features = false, features = ["std", "xz", "optimization"] }
 directories = "6.0"
+toml = "1.2"
 tempfile = "3"
 jxl-oxide = { version = "0.12.6", default-features = false, features = ["rayon"] }
 
