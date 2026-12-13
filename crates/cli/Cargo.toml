@@ -1,0 +1,23 @@
+[package]
+name = "trures-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Headless runner for true-resolution analysis and benchmarks"
+
+[[bin]]
+name = "trures"
+path = "src/main.rs"
+bench = false
+
+[dependencies]
+trures-core.workspace = true
+trures-dataset.workspace = true
+trures-engine.workspace = true
+trures-media.workspace = true
+anyhow.workspace = true
+clap.workspace = true
+rayon.workspace = true
+serde.workspace = true
+serde_json.workspace = true
