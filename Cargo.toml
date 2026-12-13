@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/core", "crates/media", "crates/dataset", "crates/engine", "crates/cli"]
+members = ["crates/core", "crates/media", "crates/dataset", "crates/engine", "crates/cli", "crates/gui"]
 
 [workspace.package]
 version = "0.1.0"
@@ -35,6 +35,11 @@ tar = { version = "0.4.46", default-features = false }
 lzma-rust2 = { version = "0.26.1", default-features = false, features = ["std", "xz", "optimization"] }
 directories = "6.0"
 toml = "1.2"
+gpui = { package = "gpui-pre", version = "=0.3.16" }
+gpui-component = "=0.13.0"
+gpui-kit-assets = "=0.13.0"
+gpui-platform = { package = "gpui-pre-platform", version = "=0.3.16", default-features = false, features = ["font-kit", "wayland", "x11", "runtime_shaders"] }
+async-channel = "2"
 tempfile = "3"
 jxl-oxide = { version = "0.12.6", default-features = false, features = ["rayon"] }
 

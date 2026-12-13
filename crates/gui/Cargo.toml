@@ -1,0 +1,28 @@
+[package]
+name = "trures-gui"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Desktop app that detects the original resolution of upscaled images and videos"
+
+[[bin]]
+name = "trures-gui"
+path = "src/main.rs"
+bench = false
+
+[dependencies]
+trures-core.workspace = true
+trures-media.workspace = true
+trures-engine.workspace = true
+gpui.workspace = true
+gpui-component.workspace = true
+gpui-kit-assets.workspace = true
+gpui-platform.workspace = true
+async-channel.workspace = true
+clap.workspace = true
+image.workspace = true
+rayon.workspace = true
+
+[dev-dependencies]
+gpui = { workspace = true, features = ["test-support"] }
