@@ -1,0 +1,30 @@
+[package]
+name = "trures-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Pure analysis core: detect the source resolution of upscaled images"
+
+[features]
+# Synthetic test-signal generation (natural 1/f fields). Used by tests and tools/gen-dataset.
+synth = ["dep:rand", "dep:rand_distr"]
+
+[dependencies]
+rustdct.workspace = true
+rayon.workspace = true
+multiversion.workspace = true
+thiserror.workspace = true
+serde.workspace = true
+rand = { workspace = true, optional = true }
+rand_distr = { workspace = true, optional = true }
+
+[dev-dependencies]
+trures-core = { workspace = true, features = ["synth"] }
+image.workspace = true
+serde_json.workspace = true
+criterion.workspace = true
+
+[lib]
+bench = false
+

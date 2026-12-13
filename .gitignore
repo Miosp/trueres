@@ -1,0 +1,10 @@
+target/
+/dataset-*/
+/dataset/
+/dist/
+*.raw
+
+# Internal planning and specs stay local
+/PLAN.md
+/docs/
+/research/
