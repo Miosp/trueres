@@ -1,0 +1,17 @@
+[package]
+name = "trures-dataset"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Manifest schema shared by the dataset generator and the benchmark"
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lib]
+bench = false
