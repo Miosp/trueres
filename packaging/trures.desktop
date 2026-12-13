@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=True Resolution
+GenericName=Resolution detector
+Comment=Detect the original resolution of upscaled images and videos
+Exec=trures-gui %f
+Icon=trures
+Terminal=false
+Categories=Graphics;AudioVideo;
+MimeType=image/png;image/jpeg;image/webp;image/tiff;image/bmp;image/jxl;image/heif;image/avif;video/mp4;video/x-matroska;video/webm;
+StartupWMClass=trures

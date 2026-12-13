@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <clipPath id="lens"><circle cx="600" cy="600" r="230"/></clipPath>
+  </defs>
+  <rect width="1024" height="1024" rx="224" fill="#15213a"/>
+  <!-- coarse pixel grid: the apparent resolution -->
+  <g fill="#3d6fd1">
+    <rect x="144" y="144" width="144" height="144"/><rect x="304" y="144" width="144" height="144" fill="#5b8bea"/>
+    <rect x="464" y="144" width="144" height="144"/><rect x="624" y="144" width="144" height="144" fill="#2c54a3"/>
+    <rect x="144" y="304" width="144" height="144" fill="#2c54a3"/><rect x="304" y="304" width="144" height="144"/>
+    <rect x="464" y="304" width="144" height="144" fill="#5b8bea"/><rect x="784" y="304" width="96" height="144" fill="#2c54a3"/>
+    <rect x="144" y="464" width="144" height="144" fill="#5b8bea"/><rect x="304" y="464" width="144" height="144" fill="#2c54a3"/>
+    <rect x="144" y="624" width="144" height="144"/><rect x="304" y="624" width="144" height="144" fill="#5b8bea"/>
+  </g>
+  <!-- lens showing the finer true grid -->
+  <circle cx="600" cy="600" r="230" fill="#0d1527"/>
+  <g clip-path="url(#lens)" fill="#f2b84b">
+    <rect x="400" y="400" width="72" height="72"/><rect x="544" y="400" width="72" height="72" fill="#ffd98a"/>
+    <rect x="688" y="400" width="72" height="72"/><rect x="472" y="472" width="72" height="72" fill="#c88a1f"/>
+    <rect x="616" y="472" width="72" height="72"/><rect x="760" y="472" width="72" height="72" fill="#ffd98a"/>
+    <rect x="400" y="544" width="72" height="72" fill="#ffd98a"/><rect x="544" y="544" width="72" height="72" fill="#c88a1f"/>
+    <rect x="688" y="544" width="72" height="72" fill="#ffd98a"/><rect x="472" y="616" width="72" height="72"/>
+    <rect x="616" y="616" width="72" height="72" fill="#ffd98a"/><rect x="760" y="616" width="72" height="72" fill="#c88a1f"/>
+    <rect x="400" y="688" width="72" height="72" fill="#c88a1f"/><rect x="544" y="688" width="72" height="72"/>
+    <rect x="688" y="688" width="72" height="72" fill="#ffd98a"/><rect x="472" y="760" width="72" height="72" fill="#ffd98a"/>
+    <rect x="616" y="760" width="72" height="72" fill="#c88a1f"/>
+  </g>
+  <circle cx="600" cy="600" r="230" fill="none" stroke="#e8edf7" stroke-width="44"/>
+  <line x1="772" y1="772" x2="880" y2="880" stroke="#e8edf7" stroke-width="72" stroke-linecap="round"/>
+</svg>

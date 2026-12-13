@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Install desktop UI libraries
+        if: matrix.os == 'ubuntu-latest'
+        run: >
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends
+          pkg-config libwayland-dev libxkbcommon-dev libxkbcommon-x11-dev
+          libxcb1-dev libxcb-xkb-dev libx11-xcb-dev libfontconfig-dev
+          libfreetype-dev libvulkan-dev
+      - name: Install media tools for the integration tests
+        if: matrix.os == 'ubuntu-latest'
+        run: >
+          sudo apt-get install -y --no-install-recommends
+          ffmpeg libjxl-tools libavif-bin libheif-examples libheif-plugin-x265
+      - name: Format
+        if: matrix.os == 'ubuntu-latest'
+        run: cargo fmt --all --check
+      - name: Clippy
+        run: cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
+      - name: Test
+        run: cargo test --locked --workspace
+        env:
+          # A missing tool fails the media tests here instead of silently skipping them.
+          TRURES_REQUIRE_TEST_TOOLS: ${{ matrix.os == 'ubuntu-latest' && 'ffmpeg,cjxl,avifenc,heif-enc' || '' }}
+      - name: Benchmarks compile
+        if: matrix.os == 'ubuntu-latest'
+        run: cargo bench --locked --workspace --no-run
