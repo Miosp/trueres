@@ -1,0 +1,25 @@
+[package]
+name = "trures-gen-dataset"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+description = "Generate a labeled synthetic upscale dataset for benchmarking"
+
+[[bin]]
+name = "trures-gen"
+path = "src/main.rs"
+bench = false
+
+[dependencies]
+trures-core = { workspace = true, features = ["synth"] }
+trures-dataset.workspace = true
+trures-media.workspace = true
+anyhow.workspace = true
+clap.workspace = true
+image.workspace = true
+rayon.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
