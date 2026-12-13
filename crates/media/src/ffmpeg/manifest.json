@@ -1,0 +1,160 @@
+{
+  "entries": [
+    {
+      "platform": {
+        "os": "windows",
+        "arch": "x86_64"
+      },
+      "version": "n9.1-34-g0cad0744d7",
+      "license": "LGPL-2.1-or-later",
+      "archives": [
+        {
+          "url": "https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-12-10-15-30/ffmpeg-n9.1-34-g0cad0744d7-win64-lgpl-9.1.zip",
+          "sha256": "aedf9ff363f2b12269b91a97e7c8efacda95504ab822f157ae9888ca27c74ef7",
+          "size": 178508666,
+          "kind": "zip",
+          "members": [
+            "ffmpeg-n9.1-34-g0cad0744d7-win64-lgpl-9.1/bin/ffmpeg.exe",
+            "ffmpeg-n9.1-34-g0cad0744d7-win64-lgpl-9.1/bin/ffprobe.exe"
+          ]
+        }
+      ],
+      "latest": {
+        "release_url": "https://api.github.com/repos/BtbN/FFmpeg-Builds/releases/latest",
+        "asset_infix": "-win64-lgpl-9.",
+        "checksums_asset": "checksums.sha256"
+      }
+    },
+    {
+      "platform": {
+        "os": "windows",
+        "arch": "aarch64"
+      },
+      "version": "n9.1-34-g0cad0744d7",
+      "license": "LGPL-2.1-or-later",
+      "archives": [
+        {
+          "url": "https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-12-10-15-30/ffmpeg-n9.1-34-g0cad0744d7-winarm64-lgpl-9.1.zip",
+          "sha256": "37eb8766a7fa9a3e0ce2dee95cf218d220fe9cd08de4cc0cbf7c7ef513069c15",
+          "size": 126159859,
+          "kind": "zip",
+          "members": [
+            "ffmpeg-n9.1-34-g0cad0744d7-winarm64-lgpl-9.1/bin/ffmpeg.exe",
+            "ffmpeg-n9.1-34-g0cad0744d7-winarm64-lgpl-9.1/bin/ffprobe.exe"
+          ]
+        }
+      ],
+      "latest": {
+        "release_url": "https://api.github.com/repos/BtbN/FFmpeg-Builds/releases/latest",
+        "asset_infix": "-winarm64-lgpl-9.",
+        "checksums_asset": "checksums.sha256"
+      }
+    },
+    {
+      "platform": {
+        "os": "linux",
+        "arch": "x86_64"
+      },
+      "version": "n9.1-34-g0cad0744d7",
+      "license": "LGPL-2.1-or-later",
+      "archives": [
+        {
+          "url": "https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-12-10-15-30/ffmpeg-n9.1-34-g0cad0744d7-linux64-lgpl-9.1.tar.xz",
+          "sha256": "97b7c9a959ce10b41367a89b1d79e7d7941e2b6d924738ecfb13e74ce7643001",
+          "size": 58594872,
+          "kind": "tar_xz",
+          "members": [
+            "ffmpeg-n9.1-34-g0cad0744d7-linux64-lgpl-9.1/bin/ffmpeg",
+            "ffmpeg-n9.1-34-g0cad0744d7-linux64-lgpl-9.1/bin/ffprobe"
+          ]
+        }
+      ],
+      "latest": {
+        "release_url": "https://api.github.com/repos/BtbN/FFmpeg-Builds/releases/latest",
+        "asset_infix": "-linux64-lgpl-9.",
+        "checksums_asset": "checksums.sha256"
+      }
+    },
+    {
+      "platform": {
+        "os": "linux",
+        "arch": "aarch64"
+      },
+      "version": "n9.1-34-g0cad0744d7",
+      "license": "LGPL-2.1-or-later",
+      "archives": [
+        {
+          "url": "https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-12-10-15-30/ffmpeg-n9.1-34-g0cad0744d7-linuxarm64-lgpl-9.1.tar.xz",
+          "sha256": "297e769da5c1acee7d3e6edce8425acaee721f0f4f63b66ca2582e8e938833a9",
+          "size": 50388888,
+          "kind": "tar_xz",
+          "members": [
+            "ffmpeg-n9.1-34-g0cad0744d7-linuxarm64-lgpl-9.1/bin/ffmpeg",
+            "ffmpeg-n9.1-34-g0cad0744d7-linuxarm64-lgpl-9.1/bin/ffprobe"
+          ]
+        }
+      ],
+      "latest": {
+        "release_url": "https://api.github.com/repos/BtbN/FFmpeg-Builds/releases/latest",
+        "asset_infix": "-linuxarm64-lgpl-9.",
+        "checksums_asset": "checksums.sha256"
+      }
+    },
+    {
+      "platform": {
+        "os": "macos",
+        "arch": "aarch64"
+      },
+      "version": "9.1-1795207104",
+      "license": "GPL-3.0-or-later",
+      "archives": [
+        {
+          "url": "https://ffmpeg.martin-riedl.de/download/macos/arm64/1795207104_9.1/ffmpeg.zip",
+          "sha256": "1f66e9a690a7f1c9e60b012379f8869c11818d1797f45b21dbb2f2564ba61ae1",
+          "size": 28623086,
+          "kind": "zip",
+          "members": [
+            "ffmpeg"
+          ]
+        },
+        {
+          "url": "https://ffmpeg.martin-riedl.de/download/macos/arm64/1795207104_9.1/ffprobe.zip",
+          "sha256": "6ef2df5f575042923a28537ab37adf936f28bf3e7b85de23a1447ed447ec1dbd",
+          "size": 28541295,
+          "kind": "zip",
+          "members": [
+            "ffprobe"
+          ]
+        }
+      ]
+    },
+    {
+      "platform": {
+        "os": "macos",
+        "arch": "x86_64"
+      },
+      "version": "9.1-1795212433",
+      "license": "GPL-3.0-or-later",
+      "archives": [
+        {
+          "url": "https://ffmpeg.martin-riedl.de/download/macos/amd64/1795212433_9.1/ffmpeg.zip",
+          "sha256": "35b3d82cccc2c1d644d49d15f5e57eb913a08ef68f798042c90eecec62c51f1e",
+          "size": 34064287,
+          "kind": "zip",
+          "members": [
+            "ffmpeg"
+          ]
+        },
+        {
+          "url": "https://ffmpeg.martin-riedl.de/download/macos/amd64/1795212433_9.1/ffprobe.zip",
+          "sha256": "41ca7b7cba7992e33f1da3f1bf54db8ec103a4d387b1bfac3162062e8b1074ad",
+          "size": 33959464,
+          "kind": "zip",
+          "members": [
+            "ffprobe"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,201 @@
+{
+    "stream_groups": [
+        {
+            "index": 0,
+            "id": "0x1",
+            "nb_streams": 6,
+            "type": "Tile Grid",
+            "components": [
+                {
+                    "nb_tiles": 6,
+                    "coded_width": 1536,
+                    "coded_height": 1024,
+                    "horizontal_offset": 0,
+                    "vertical_offset": 0,
+                    "width": 1280,
+                    "height": 720,
+                    "subcomponents": [
+                        {
+                            "stream_index": 0,
+                            "tile_horizontal_offset": 0,
+                            "tile_vertical_offset": 0
+                        },
+                        {
+                            "stream_index": 1,
+                            "tile_horizontal_offset": 512,
+                            "tile_vertical_offset": 0
+                        },
+                        {
+                            "stream_index": 2,
+                            "tile_horizontal_offset": 1024,
+                            "tile_vertical_offset": 0
+                        },
+                        {
+                            "stream_index": 3,
+                            "tile_horizontal_offset": 0,
+                            "tile_vertical_offset": 512
+                        },
+                        {
+                            "stream_index": 4,
+                            "tile_horizontal_offset": 512,
+                            "tile_vertical_offset": 512
+                        },
+                        {
+                            "stream_index": 5,
+                            "tile_horizontal_offset": 1024,
+                            "tile_vertical_offset": 512
+                        }
+                    ]
+                }
+            ],
+            "disposition": {
+                "default": 1,
+                "dub": 0,
+                "original": 0,
+                "comment": 0,
+                "lyrics": 0,
+                "karaoke": 0,
+                "forced": 0,
+                "hearing_impaired": 0,
+                "visual_impaired": 0,
+                "clean_effects": 0,
+                "attached_pic": 0,
+                "timed_thumbnails": 0,
+                "non_diegetic": 0,
+                "captions": 0,
+                "descriptions": 0,
+                "metadata": 0,
+                "dependent": 0,
+                "still_image": 0,
+                "multilayer": 0
+            },
+            "stream_groups": [
+
+            ],
+            "streams": [
+                {
+                    "index": 0,
+                    "codec_name": "hevc",
+                    "codec_long_name": "H.265 / HEVC (High Efficiency Video Coding)",
+                    "profile": "Main Still Picture",
+                    "level": 90,
+                    "codec_type": "video",
+                    "codec_tag_string": "hvc1",
+                    "codec_tag": "0x31637668",
+                    "width": 512,
+                    "height": 512,
+                    "coded_width": 512,
+                    "coded_height": 512,
+                    "has_b_frames": 0,
+                    "pix_fmt": "yuvj420p",
+                    "color_range": "pc",
+                    "color_space": "smpte170m",
+                    "color_transfer": "iec61966-2-1",
+                    "color_primaries": "bt709",
+                    "chroma_location": "left",
+                    "view_ids_available": "",
+                    "view_pos_available": "",
+                    "id": "0x2",
+                    "r_frame_rate": "1/25",
+                    "avg_frame_rate": "1/1",
+                    "time_base": "1/1",
+                    "start_pts": 0,
+                    "start_time": "0.000000",
+                    "nb_frames": "1",
+                    "extradata_size": 112,
+                    "disposition": {
+                        "default": 0,
+                        "dub": 0,
+                        "original": 0,
+                        "comment": 0,
+                        "lyrics": 0,
+                        "karaoke": 0,
+                        "forced": 0,
+                        "hearing_impaired": 0,
+                        "visual_impaired": 0,
+                        "clean_effects": 0,
+                        "attached_pic": 0,
+                        "timed_thumbnails": 0,
+                        "non_diegetic": 0,
+                        "captions": 0,
+                        "descriptions": 0,
+                        "metadata": 0,
+                        "dependent": 1,
+                        "still_image": 0,
+                        "multilayer": 0
+                    }
+                }
+            ]
+        }
+    ],
+    "streams": [
+        {
+            "index": 0,
+            "codec_name": "hevc",
+            "codec_long_name": "H.265 / HEVC (High Efficiency Video Coding)",
+            "profile": "Main Still Picture",
+            "level": 90,
+            "codec_type": "video",
+            "codec_tag_string": "hvc1",
+            "codec_tag": "0x31637668",
+            "width": 512,
+            "height": 512,
+            "coded_width": 512,
+            "coded_height": 512,
+            "has_b_frames": 0,
+            "pix_fmt": "yuvj420p",
+            "color_range": "pc",
+            "color_space": "smpte170m",
+            "color_transfer": "iec61966-2-1",
+            "color_primaries": "bt709",
+            "chroma_location": "left",
+            "view_ids_available": "",
+            "view_pos_available": "",
+            "id": "0x2",
+            "r_frame_rate": "1/25",
+            "avg_frame_rate": "1/1",
+            "time_base": "1/1",
+            "start_pts": 0,
+            "start_time": "0.000000",
+            "nb_frames": "1",
+            "extradata_size": 112,
+            "disposition": {
+                "default": 0,
+                "dub": 0,
+                "original": 0,
+                "comment": 0,
+                "lyrics": 0,
+                "karaoke": 0,
+                "forced": 0,
+                "hearing_impaired": 0,
+                "visual_impaired": 0,
+                "clean_effects": 0,
+                "attached_pic": 0,
+                "timed_thumbnails": 0,
+                "non_diegetic": 0,
+                "captions": 0,
+                "descriptions": 0,
+                "metadata": 0,
+                "dependent": 1,
+                "still_image": 0,
+                "multilayer": 0
+            }
+        }
+    ],
+    "format": {
+        "filename": "grid.heic",
+        "nb_streams": 6,
+        "nb_programs": 0,
+        "nb_stream_groups": 1,
+        "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+        "format_long_name": "QuickTime / MOV",
+        "start_time": "0.000000",
+        "size": "779602",
+        "probe_score": 100,
+        "tags": {
+            "major_brand": "heic",
+            "minor_version": "0",
+            "compatible_brands": "mif1heicmiaf"
+        }
+    }
+}

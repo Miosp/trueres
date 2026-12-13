@@ -1,0 +1,38 @@
+[package]
+name = "trures-media"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Decode images/video into luma planes for trures-core"
+
+[dependencies]
+trures-core.workspace = true
+image.workspace = true
+zune-jpeg.workspace = true
+zune-core.workspace = true
+thiserror.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+ureq.workspace = true
+rustls.workspace = true
+sha2.workspace = true
+zip.workspace = true
+tar.workspace = true
+lzma-rust2.workspace = true
+directories.workspace = true
+jxl-oxide.workspace = true
+
+[dev-dependencies]
+trures-core = { workspace = true, features = ["synth"] }
+image.workspace = true
+criterion.workspace = true
+lzma-rust2 = { workspace = true, features = ["encoder"] }
+tempfile.workspace = true
+
+[lib]
+bench = false
+
+[[bench]]
+name = "decode"
+harness = false

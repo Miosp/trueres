@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/core"]
+members = ["crates/core", "crates/media"]
 
 [workspace.package]
 version = "0.1.0"
@@ -17,10 +17,25 @@ thiserror = "2.0"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 image = { version = "0.25.10", default-features = false, features = ["png", "jpeg", "webp", "tiff", "exr", "hdr", "qoi", "bmp", "rayon"] }
+zune-jpeg = "0.5.15"
+zune-core = "0.5.4"
 rand = "0.10"
 rand_distr = "0.6"
 criterion = { version = "0.8", default-features = false }
+ureq = { version = "3.6", default-features = false, features = ["rustls-no-provider", "rustls-webpki-roots"] }
+rustls = { version = "0.23.48", default-features = false, features = ["ring", "std", "tls12"] }
+sha2 = "0.11"
+zip = { version = "9.9", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+tar = { version = "0.4.46", default-features = false }
+lzma-rust2 = { version = "0.26.1", default-features = false, features = ["std", "xz", "optimization"] }
+directories = "6.0"
+tempfile = "3"
+jxl-oxide = { version = "0.12.6", default-features = false, features = ["rayon"] }
 
+# Vendored with a switch to disable synthetic photon noise; see vendor/README.md.
+[patch.crates-io]
+jxl-oxide = { path = "vendor/jxl-oxide" }
+jxl-render = { path = "vendor/jxl-render" }
 
 [profile.dev.package."*"]
 opt-level = 3
