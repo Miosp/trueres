@@ -43,6 +43,8 @@ gpui-kit-assets = "=0.13.0"
 gpui-platform = { package = "gpui-pre-platform", version = "=0.3.16", default-features = false, features = ["font-kit", "wayland", "x11", "runtime_shaders"] }
 async-channel = "2"
 tempfile = "3"
+# Only the timestamp is needed, so the time-zone database is left out.
+jiff = { version = "0.2", default-features = false, features = ["std"] }
 jxl-oxide = { version = "0.12.6", default-features = false, features = ["rayon"] }
 
 # Vendored with a switch to disable synthetic photon noise; see vendor/README.md.

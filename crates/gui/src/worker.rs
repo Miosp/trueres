@@ -16,6 +16,7 @@ use trures_engine::{CancelToken, Engine, FailureKind, FileReport};
 use trures_media::ffmpeg::download;
 use trures_media::{MediaError, RgbFrame, decode_rgb_frame};
 
+use crate::crash_log;
 use crate::raster;
 use crate::round_trip::{self, RoundTrip};
 use crate::status::Stage;
@@ -118,7 +119,7 @@ pub(crate) fn spawn_analysis(
     let crashed = FileReport::failed(
         path.display().to_string(),
         FailureKind::Other,
-        PANIC_MESSAGE.to_owned(),
+        crash_log::with_log_hint(PANIC_MESSAGE),
     );
     spawn_guarded(
         workers,
@@ -166,7 +167,7 @@ pub(crate) fn spawn_frame_load(
         events,
         AppEvent::FrameLoaded {
             request,
-            frame: Err(FRAME_PANIC_MESSAGE.to_owned()),
+            frame: Err(crash_log::with_log_hint(FRAME_PANIC_MESSAGE)),
         },
         move |_| {
             let stop = || cancel.is_cancelled();
@@ -224,7 +225,7 @@ pub(crate) fn spawn_locate(
         events,
         AppEvent::FfmpegLocated {
             generation,
-            result: Err(LOCATE_PANIC_MESSAGE.to_owned()),
+            result: Err(crash_log::with_log_hint(LOCATE_PANIC_MESSAGE)),
         },
         move |_| AppEvent::FfmpegLocated {
             generation,
@@ -241,7 +242,7 @@ pub(crate) fn spawn_install_planning(workers: &Workers, events: &Sender<AppEvent
     spawn_guarded(
         workers,
         events,
-        AppEvent::FfmpegPlanned(Err(PLAN_PANIC_MESSAGE.to_owned())),
+        AppEvent::FfmpegPlanned(Err(crash_log::with_log_hint(PLAN_PANIC_MESSAGE))),
         |_| {
             AppEvent::FfmpegPlanned(ffmpeg_setup::plan_install().map_err(|error| error.to_string()))
         },

@@ -9,6 +9,7 @@ mod aspect;
 mod assets;
 mod candidates;
 mod chart;
+mod crash_log;
 mod downscale;
 mod ffmpeg_flow;
 mod floating;
@@ -44,6 +45,7 @@ const CLEAR_SELECTION_KEY: &str = "escape";
 const SHORTCUT_CONTEXT: &str = "Trures && !Input";
 
 fn main() {
+    crash_log::install();
     gpui_platform::application()
         .with_assets(assets::AppAssets)
         .with_quit_mode(QuitMode::LastWindowClosed)

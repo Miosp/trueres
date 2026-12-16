@@ -11,6 +11,7 @@ use gpui_component::{ActiveTheme as _, Disableable as _, Sizable as _, h_flex, v
 use trures_engine::{Settings, SettingsError};
 
 use crate::app::TruresApp;
+use crate::crash_log;
 use crate::ui;
 
 use super::{FfmpegStatus, Panel};
@@ -111,6 +112,14 @@ impl TruresApp {
             FfmpegStatus::Found(description) => description.clone(),
             FfmpegStatus::Missing => "not found".to_owned(),
         };
+        let about = match crash_log::log_path() {
+            Some(path) => format!(
+                "Version {} \u{b7} crash log: {}",
+                env!("CARGO_PKG_VERSION"),
+                path.display()
+            ),
+            None => format!("Version {}", env!("CARGO_PKG_VERSION")),
+        };
         let field = |label: &'static str, input: &Entity<InputState>| {
             h_flex()
                 .items_center()
@@ -167,6 +176,7 @@ impl TruresApp {
                     .clone()
                     .map(|error| div().text_color(danger).child(error)),
             )
+            .child(div().text_xs().text_color(muted).child(about))
             .child(
                 h_flex()
                     .gap_2()
