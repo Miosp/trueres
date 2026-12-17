@@ -13,7 +13,8 @@ Download the archive for your platform from the
 ### Windows
 
 Unzip `trures-<version>-windows-x86_64.zip` and run `trures-gui.exe`. `trures.exe` is the
-command-line tool.
+command-line tool. The executables are not signed, so SmartScreen may stop the first launch:
+choose More info, then Run anyway.
 
 ### Linux
 
