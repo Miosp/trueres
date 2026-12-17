@@ -14,7 +14,7 @@
 //! - Format is detected from file content, not extension.
 
 pub mod ffmpeg;
-pub mod jpeg_tables;
+pub use trures_core::jpeg_tables;
 mod jxl;
 pub mod letterbox;
 mod rgb;

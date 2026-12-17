@@ -6,10 +6,10 @@ use trures_media::FrameMeta;
 use trures_media::ffmpeg::analyze::{FilmGrain, StopReason};
 use trures_media::ffmpeg::probe::VideoInfo;
 
-use crate::checks::Checks;
-use crate::evidence::SourceEvidence;
-use crate::proportional::ProportionalReport;
-use crate::verdict::Verdict;
+use trures_still::checks::Checks;
+use trures_still::evidence::SourceEvidence;
+use trures_still::proportional::ProportionalReport;
+use trures_still::verdict::Verdict;
 
 pub(crate) const CANCELLED_MESSAGE: &str = "cancelled";
 
@@ -77,20 +77,12 @@ impl FileReport {
     /// The conclusion: the proportional source when that reading decided, else the per-axis
     /// one.
     pub fn verdict(&self) -> Option<Verdict> {
-        let analysis = self.analysis.as_ref()?;
-        let proportional_source = self
-            .proportional
-            .as_ref()
-            .and_then(|report| report.source)
-            .filter(|_| self.verdict_basis == Some(Basis::Proportional));
-        let verdict = match proportional_source {
-            Some(source) => Verdict::Upscaled {
-                width: source.width,
-                height: source.height,
-            },
-            None => Verdict::of(analysis),
-        };
-        Some(verdict.with_evidence(self.evidence.as_ref()))
+        Some(Verdict::of_still(
+            self.analysis.as_ref()?,
+            self.proportional.as_ref(),
+            self.verdict_basis,
+            self.evidence.as_ref(),
+        ))
     }
 }
 

@@ -6,10 +6,8 @@ use std::path::{Path, PathBuf};
 use std::sync::{Mutex, OnceLock};
 use std::time::Duration;
 
-use trures_core::PairedDetector;
-use trures_core::detect::analyze_plane;
-use trures_core::quant_consistency::{QuantTable, is_comb_harmonic};
-use trures_core::{Analysis, Axis, AxisResult, DetectorParams, Plane, PlaneStats, Resolution};
+use trures_core::quant_consistency::QuantTable;
+use trures_core::{Analysis, DetectorParams, PlaneStats, Resolution};
 use trures_media::ffmpeg::FfmpegError;
 use trures_media::ffmpeg::analyze::{
     DEFAULT_MAX_FRAMES, VideoAnalysis, VideoAnalysisConfig, analyze_video, planned_frame_count,
@@ -21,15 +19,13 @@ use trures_media::jpeg_tables::luma_quantization_table;
 use trures_media::letterbox::autocrop_frame;
 use trures_media::{Frame, FrameMeta, LumaSource, MediaError, load_image, load_image_bytes};
 
-use crate::cancel::CancelToken;
-use crate::checks::{CheckInputs, Checks};
-use crate::evidence::{
-    AxisEvidence, AxisFlags, QuantTesters, SourceEvidence, Verifications, confirm_sizes,
-    confirm_sources, refine_with_quantization,
-};
-use crate::joint_checks::add_joint_checks;
-use crate::proportional::{self, ProportionalReport, Reading, stretches_for, upscaled_size};
 use crate::report::{CANCELLED_MESSAGE, FailureKind, FileReport, LetterboxReport, VideoReport};
+use trures_still::cancel::CancelToken;
+use trures_still::checks::{CheckInputs, Checks};
+use trures_still::evidence::{QuantTesters, SourceEvidence};
+use trures_still::joint_checks::add_joint_checks;
+use trures_still::proportional::{self, ProportionalReport, Reading, stretches_for};
+use trures_still::{CrossCheck, StillChecks, analyze_still};
 
 const IMAGE_LOAD_CONTEXT: &str = "failed to load image";
 const FFMPEG_FALLBACK_CONTEXT: &str = "not a supported image; ffmpeg fallback failed";
@@ -99,25 +95,6 @@ pub struct ImageAnalysis {
     pub evidence: Option<SourceEvidence>,
 }
 
-/// Optional steps run after detection on a still image.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct StillChecks {
-    /// On a JPEG, test whether harmonic source sizes explain the quantized coefficients and let
-    /// that override the detector's choice.
-    pub quant_consistency: bool,
-    /// Descale (and, on JPEG, quantization) evidence for the final size.
-    pub confirm_sources: bool,
-}
-
-impl Default for StillChecks {
-    fn default() -> Self {
-        Self {
-            quant_consistency: true,
-            confirm_sources: true,
-        }
-    }
-}
-
 /// Decodes the image at `path` with the built-in decoders and runs the detector on its luma.
 /// The whole frame is analyzed, bars included, so scores against a dataset's known source sizes
 /// stay comparable; [`Engine::analyze_path`] crops black bars first.
@@ -142,7 +119,7 @@ pub fn analyze_image_with(
         .map(|table| QuantTesters::new(&frame.luma, table));
     let still = analyze_still(
         &frame.luma,
-        &frame.meta,
+        frame.meta.block_codec,
         testers.as_ref(),
         params,
         checks,
@@ -164,236 +141,6 @@ fn jpeg_table_of(bytes: &[u8], meta: &FrameMeta) -> Option<QuantTable> {
         return None;
     }
     luma_quantization_table(bytes)
-}
-
-/// Whether the other mirror statistic scores the image too.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum CrossCheck {
-    Skip,
-    Run,
-}
-
-struct StillOutcome {
-    analysis: Analysis,
-    reading: Reading,
-    /// The other statistic's analysis; only with [`CrossCheck::Run`].
-    companion: Option<Analysis>,
-    evidence: Option<SourceEvidence>,
-    detector: DetectorParams,
-}
-
-/// Detection plus the JPEG refinement, the proportional reading and the confirmation of the
-/// reported size.
-fn analyze_still(
-    luma: &Plane,
-    meta: &FrameMeta,
-    testers: Option<&QuantTesters>,
-    params: &DetectorParams,
-    checks: StillChecks,
-    cross_check: CrossCheck,
-) -> StillOutcome {
-    // A block codec's grid is known from the container, so the detector need not infer it.
-    let detector = params.for_input(meta.block_codec.into());
-    let (mut analysis, companion) = match cross_check {
-        CrossCheck::Skip => (analyze_plane(luma, detector.clone()), None),
-        CrossCheck::Run => {
-            let mut paired = PairedDetector::new(luma.width(), luma.height(), detector.clone());
-            paired
-                .add_frame(luma)
-                .expect("dimensions match by construction");
-            let analysis_of = |detector: &trures_core::Detector| {
-                detector
-                    .analysis()
-                    .expect("one frame was added by construction")
-            };
-            let companion = paired.companion().expect("a full pair has a companion");
-            (analysis_of(paired.primary()), Some(analysis_of(companion)))
-        }
-    };
-    let quant_consistent = testers.map_or_else(AxisFlags::default, |testers| {
-        refine_with_quantization(testers, &mut analysis, &detector)
-    });
-    let verifications = Verifications::new(luma);
-    let mut evidence = checks
-        .confirm_sources
-        .then(|| {
-            confirm_sources(
-                &verifications,
-                &analysis,
-                quant_consistent,
-                meta.block_codec,
-            )
-        })
-        .flatten();
-    // Codec files keep their unconfirmed peaks: block-grid harmonics there are judged by the
-    // quantization check, and the descale fit says little about them.
-    if !meta.block_codec
-        && let Some(found) = evidence.as_mut()
-    {
-        reject_unconfirmed_on_sharp_axes(&mut analysis, found);
-    }
-    let mut reading = proportional::read(
-        &analysis,
-        &[SQUARE_PIXELS],
-        &detector.proportional,
-        |axis, size| {
-            // On a codec file the descale fit backs grid harmonics for natives too.
-            let length = match axis {
-                Axis::Horizontal => luma.width(),
-                Axis::Vertical => luma.height(),
-            };
-            checks.confirm_sources
-                && !(meta.block_codec && is_comb_harmonic(size, length))
-                && verifications.confirms(axis, size)
-        },
-    );
-    if checks.confirm_sources {
-        // The refinement already judged each axis's own size; other sizes are tested here.
-        let quant_consistent_at = |axis: Axis, size: usize| {
-            let (result, refined_consistent) = match axis {
-                Axis::Horizontal => (&analysis.width, quant_consistent.width),
-                Axis::Vertical => (&analysis.height, quant_consistent.height),
-            };
-            if result.best.as_ref().is_some_and(|best| best.size == size) {
-                return refined_consistent;
-            }
-            testers
-                .and_then(|testers| testers.axis(axis))
-                .and_then(|tester| tester.assess(size))
-                .is_some_and(|verdict| verdict.consistent)
-        };
-        evidence = confirm_resolution(
-            &verifications,
-            &analysis,
-            reading.resolution.as_ref(),
-            evidence.as_ref(),
-            quant_consistent_at,
-            meta.block_codec,
-        );
-        if !meta.block_codec {
-            reject_unconfirmed_sharp_inference(&analysis, &mut reading, &mut evidence);
-        }
-    }
-    StillOutcome {
-        analysis,
-        reading,
-        companion,
-        evidence,
-        detector,
-    }
-}
-
-/// Stills store square pixels.
-const SQUARE_PIXELS: f64 = 1.0;
-
-/// Evidence for the reported size, reusing what was gathered for the per-axis sizes.
-fn confirm_resolution(
-    verifications: &Verifications,
-    analysis: &Analysis,
-    resolution: Option<&Resolution>,
-    per_axis: Option<&SourceEvidence>,
-    quant_consistent: impl Fn(Axis, usize) -> bool,
-    block_codec: bool,
-) -> Option<SourceEvidence> {
-    let sizes = (
-        upscaled_size(resolution, &analysis.width, Axis::Horizontal),
-        upscaled_size(resolution, &analysis.height, Axis::Vertical),
-    );
-    let known = |axis: Axis, size: Option<usize>| -> Option<AxisEvidence> {
-        let found = per_axis?;
-        let slot = match axis {
-            Axis::Horizontal => &found.width,
-            Axis::Vertical => &found.height,
-        };
-        slot.clone().filter(|evidence| Some(evidence.size) == size)
-    };
-    let (known_width, known_height) = (
-        known(Axis::Horizontal, sizes.0),
-        known(Axis::Vertical, sizes.1),
-    );
-    let still_needed =
-        |size: Option<usize>, known: &Option<AxisEvidence>| size.filter(|_| known.is_none());
-    let gathered = confirm_sizes(
-        verifications,
-        analysis,
-        (
-            still_needed(sizes.0, &known_width),
-            still_needed(sizes.1, &known_height),
-        ),
-        quant_consistent,
-        block_codec,
-    );
-    let width = known_width.or_else(|| gathered.as_ref()?.width.clone());
-    let height = known_height.or_else(|| gathered.as_ref()?.height.clone());
-    (width.is_some() || height.is_some()).then_some(SourceEvidence { width, height })
-}
-
-/// An axis whose size only follows from the aspect ratio, or from the joint score, cannot be
-/// pixel-sharp without the descale fit backing it (see [`reject_unconfirmed_on_sharp_axes`]).
-/// An inferred axis falls back to its native size, keeping the other axis's own finding; a
-/// joint-only source is dropped.
-fn reject_unconfirmed_sharp_inference(
-    analysis: &Analysis,
-    reading: &mut Reading,
-    evidence: &mut Option<SourceEvidence>,
-) {
-    let (Some(Resolution::Proportional(source)), Some(found)) =
-        (reading.resolution, evidence.as_mut())
-    else {
-        return;
-    };
-    // A size the axis found itself was already judged by `reject_unconfirmed_on_sharp_axes`.
-    let rejected = |axis: &AxisResult, size: usize, slot: &Option<AxisEvidence>| {
-        axis.best.as_ref().is_none_or(|best| best.size != size)
-            && axis.is_pixel_sharp()
-            && slot.as_ref().is_some_and(|found| !found.is_confirmed())
-    };
-    let width_rejected = rejected(&analysis.width, source.width, &found.width);
-    let height_rejected = rejected(&analysis.height, source.height, &found.height);
-    if !width_rejected && !height_rejected {
-        return;
-    }
-    let own_size = |axis: &AxisResult| {
-        axis.best
-            .as_ref()
-            .map(|best| best.size)
-            .filter(|&size| size < axis.length)
-    };
-    let (own_width, own_height) = (own_size(&analysis.width), own_size(&analysis.height));
-    reading.report.source = None;
-    let keeps_own_size = |rejected: bool, own: Option<usize>| !rejected && own.is_some();
-    if source.inferred.is_some()
-        && (keeps_own_size(width_rejected, own_width)
-            || keeps_own_size(height_rejected, own_height))
-    {
-        found.width = found.width.take().filter(|_| !width_rejected);
-        found.height = found.height.take().filter(|_| !height_rejected);
-        let kept = |rejected: bool, own: Option<usize>, length: usize| {
-            own.filter(|_| !rejected).unwrap_or(length)
-        };
-        reading.resolution = Some(Resolution::PerAxis {
-            width: kept(width_rejected, own_width, analysis.width.length),
-            height: kept(height_rejected, own_height, analysis.height.length),
-        });
-    } else {
-        *evidence = None;
-        reading.resolution = None;
-    }
-}
-
-/// A mirror peak on a pixel-sharp axis that the descale fit does not back is a false alarm: a
-/// smooth upscale cannot leave edges that sharp, and periodic UI content (character pitch, line
-/// pitch) produces mirror peaks that no resampling explains.
-fn reject_unconfirmed_on_sharp_axes(analysis: &mut Analysis, evidence: &mut SourceEvidence) {
-    for (axis, slot) in [
-        (&mut analysis.width, &mut evidence.width),
-        (&mut analysis.height, &mut evidence.height),
-    ] {
-        if axis.is_pixel_sharp() && slot.as_ref().is_some_and(|found| !found.is_confirmed()) {
-            axis.discard_best();
-            *slot = None;
-        }
-    }
 }
 
 /// Why ffmpeg could not be located; the text is ready to show.
@@ -516,7 +263,7 @@ impl Engine {
         };
         let mut still = analyze_still(
             &frame.luma,
-            &frame.meta,
+            frame.meta.block_codec,
             testers.as_ref(),
             &self.config.detector,
             StillChecks::default(),
@@ -784,8 +531,6 @@ fn describe_chain(error: &dyn Error) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::evidence::{AxisEvidence, EvidenceBasis};
-    use trures_core::detect::{Candidate, Decision};
 
     const TEST_HINT: &str = "install one";
 
@@ -1046,62 +791,5 @@ mod tests {
         let message = report.error.unwrap();
         assert!(message.starts_with(FFMPEG_FALLBACK_CONTEXT), "{message}");
         assert!(message.ends_with(TEST_HINT), "{message}");
-    }
-
-    const FLAGGED_SIZE: usize = 128;
-    const SHARP_EDGES: f32 = 2.5;
-    const SOFT_EDGES: f32 = 1.5;
-    const FLAT_GRAPHICS: f32 = 0.9;
-
-    fn flagged_analysis(edge_sharpness: f32) -> Analysis {
-        let field = trures_core::synth::natural_field(TEST_IMAGE_SIDE, TEST_IMAGE_SIDE, 2.0, 3);
-        let mut analysis = analyze_plane(&field, DetectorParams::default());
-        for axis in [&mut analysis.width, &mut analysis.height] {
-            axis.best = Some(Candidate {
-                size: FLAGGED_SIZE,
-                score: 10.0,
-                block_aligned: false,
-            });
-            axis.decision = Some(Decision::Mirror);
-            axis.edge_sharpness = edge_sharpness;
-            axis.flat_share = FLAT_GRAPHICS;
-        }
-        analysis
-    }
-
-    fn evidence_with(basis: EvidenceBasis) -> Option<AxisEvidence> {
-        Some(AxisEvidence {
-            size: FLAGGED_SIZE,
-            basis,
-            kernel: None,
-            refined_size: None,
-        })
-    }
-
-    #[test]
-    fn an_unconfirmed_peak_on_pixel_sharp_axes_is_discarded() {
-        let mut analysis = flagged_analysis(SHARP_EDGES);
-        let mut evidence = SourceEvidence {
-            width: evidence_with(EvidenceBasis::Unconfirmed),
-            height: evidence_with(EvidenceBasis::Descale),
-        };
-        reject_unconfirmed_on_sharp_axes(&mut analysis, &mut evidence);
-        assert_eq!(analysis.width.best, None);
-        assert_eq!(analysis.width.decision, None);
-        assert_eq!(evidence.width, None);
-        assert!(analysis.height.best.is_some(), "a confirmed peak survives");
-        assert!(evidence.height.is_some());
-    }
-
-    #[test]
-    fn an_unconfirmed_peak_on_soft_axes_is_kept() {
-        let mut analysis = flagged_analysis(SOFT_EDGES);
-        let mut evidence = SourceEvidence {
-            width: evidence_with(EvidenceBasis::Unconfirmed),
-            height: evidence_with(EvidenceBasis::Unconfirmed),
-        };
-        reject_unconfirmed_on_sharp_axes(&mut analysis, &mut evidence);
-        assert!(analysis.width.best.is_some() && analysis.height.best.is_some());
-        assert!(evidence.width.is_some() && evidence.height.is_some());
     }
 }

@@ -52,7 +52,7 @@ pub struct JointDescaleCurve {
 
 /// Fills the checks of `report` for the analyzed `luma`. Returns `false` when `cancel` fired;
 /// it is asked between candidates.
-pub(crate) fn add_joint_checks(
+pub fn add_joint_checks(
     report: &mut ProportionalReport,
     luma: &Plane,
     testers: Option<&QuantTesters>,

@@ -3,28 +3,23 @@
 //!
 //! The crate performs no printing and owns no UI state; front ends format the results.
 
-mod cancel;
-mod checks;
 mod engine;
-mod evidence;
 pub mod ffmpeg_setup;
-mod joint_checks;
 mod present;
-mod proportional;
 mod report;
 mod settings;
-mod verdict;
 
-pub use cancel::CancelToken;
-pub use checks::{AxisChecks, CandidateChecks, Checks, DescaleCurve, DescaleFit};
 pub use engine::{
-    Engine, EngineConfig, ImageAnalysis, LocateFailure, Progress, StillChecks, VideoOptions,
-    analyze_image, analyze_image_with,
+    Engine, EngineConfig, ImageAnalysis, LocateFailure, Progress, VideoOptions, analyze_image,
+    analyze_image_with,
 };
-pub use evidence::{AxisEvidence, EvidenceBasis, SourceEvidence};
-pub use joint_checks::{JointCandidateChecks, JointDescaleCurve, JointDescaleFit};
 pub use present::{AlignmentMarks, format_candidate, is_detail_insufficient};
-pub use proportional::ProportionalReport;
 pub use report::{FailureKind, FileReport, LetterboxReport, VideoReport};
 pub use settings::{Settings, SettingsError};
-pub use verdict::Verdict;
+pub use trures_still::StillChecks;
+pub use trures_still::cancel::CancelToken;
+pub use trures_still::checks::{AxisChecks, CandidateChecks, Checks, DescaleCurve, DescaleFit};
+pub use trures_still::evidence::{AxisEvidence, EvidenceBasis, SourceEvidence};
+pub use trures_still::joint_checks::{JointCandidateChecks, JointDescaleCurve, JointDescaleFit};
+pub use trures_still::proportional::ProportionalReport;
+pub use trures_still::verdict::Verdict;

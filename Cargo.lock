@@ -7299,6 +7299,7 @@ dependencies = [
  "toml 1.2.3+spec-1.1.0",
  "trures-core",
  "trures-media",
+ "trures-still",
 ]
 
 [[package]]
@@ -7356,6 +7357,14 @@ dependencies = [
  "zip",
  "zune-core",
  "zune-jpeg",
+]
+
+[[package]]
+name = "trures-still"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "trures-core",
 ]
 
 [[package]]

@@ -68,7 +68,7 @@ impl AxisEvidence {
         format!("{}: {}{details}", self.size, self.basis)
     }
 
-    pub(crate) fn is_confirmed(&self) -> bool {
+    pub fn is_confirmed(&self) -> bool {
         self.basis != EvidenceBasis::Unconfirmed
     }
 }
@@ -81,7 +81,7 @@ pub struct SourceEvidence {
 }
 
 impl SourceEvidence {
-    pub(crate) fn is_confirmed(&self) -> bool {
+    pub fn is_confirmed(&self) -> bool {
         [&self.width, &self.height]
             .into_iter()
             .flatten()
@@ -107,7 +107,7 @@ impl SourceEvidence {
 
 /// Which axes the quantization test found consistent at their final size.
 #[derive(Debug, Clone, Copy, Default)]
-pub(crate) struct AxisFlags {
+pub struct AxisFlags {
     pub width: bool,
     pub height: bool,
 }
@@ -115,7 +115,7 @@ pub(crate) struct AxisFlags {
 /// The quantization testers of one JPEG, built on first use. Setup is the costly part, so an
 /// axis nothing asks about never gets one, and what a tester has computed is kept for whoever
 /// asks next (the refinement, then the per-candidate checks).
-pub(crate) struct QuantTesters<'a> {
+pub struct QuantTesters<'a> {
     luma: &'a Plane,
     table: &'a QuantTable,
     codes: OnceCell<Plane>,
@@ -124,7 +124,7 @@ pub(crate) struct QuantTesters<'a> {
 }
 
 impl<'a> QuantTesters<'a> {
-    pub(crate) fn new(luma: &'a Plane, table: &'a QuantTable) -> Self {
+    pub fn new(luma: &'a Plane, table: &'a QuantTable) -> Self {
         Self {
             luma,
             table,
@@ -135,7 +135,7 @@ impl<'a> QuantTesters<'a> {
     }
 
     /// `None` when the axis is too short or the cross axis holds no whole block.
-    pub(crate) fn axis(&self, axis: Axis) -> Option<&QuantConsistency> {
+    pub fn axis(&self, axis: Axis) -> Option<&QuantConsistency> {
         let slot = match axis {
             Axis::Horizontal => &self.width,
             Axis::Vertical => &self.height,
@@ -153,7 +153,7 @@ impl<'a> QuantTesters<'a> {
 }
 
 /// Runs the JPEG quantization refinement on both axes, rewriting `analysis` where it decides.
-pub(crate) fn refine_with_quantization(
+pub fn refine_with_quantization(
     testers: &QuantTesters,
     analysis: &mut Analysis,
     detector: &DetectorParams,
@@ -175,14 +175,14 @@ pub(crate) fn refine_with_quantization(
 
 /// Descale verifications of one plane, kept by axis and size: a size the detector asks about to
 /// decide the reading is asked about again to report it, and the fit is the costly part.
-pub(crate) struct Verifications<'a> {
+pub struct Verifications<'a> {
     luma: &'a Plane,
     search: SearchParams,
     cache: RefCell<HashMap<(Axis, usize), Option<AxisVerification>>>,
 }
 
 impl<'a> Verifications<'a> {
-    pub(crate) fn new(luma: &'a Plane) -> Self {
+    pub fn new(luma: &'a Plane) -> Self {
         Self {
             luma,
             search: SearchParams::default(),
@@ -190,7 +190,7 @@ impl<'a> Verifications<'a> {
         }
     }
 
-    pub(crate) fn of(&self, axis: Axis, size: usize) -> Option<AxisVerification> {
+    pub fn of(&self, axis: Axis, size: usize) -> Option<AxisVerification> {
         self.cache
             .borrow_mut()
             .entry((axis, size))
@@ -201,14 +201,14 @@ impl<'a> Verifications<'a> {
             .clone()
     }
 
-    pub(crate) fn confirms(&self, axis: Axis, size: usize) -> bool {
+    pub fn confirms(&self, axis: Axis, size: usize) -> bool {
         self.of(axis, size)
             .is_some_and(|verification| verification.confirmed)
     }
 }
 
 /// Gathers evidence for the axes the detector found upscaled; `None` when nothing is upscaled.
-pub(crate) fn confirm_sources(
+pub fn confirm_sources(
     verifications: &Verifications,
     analysis: &Analysis,
     quant_consistent: AxisFlags,
@@ -230,7 +230,7 @@ pub(crate) fn confirm_sources(
 /// Gathers evidence for source `sizes` (an axis's `None` or full length means not upscaled);
 /// `None` when nothing is upscaled. `quant_consistent(axis, size)` tells whether a JPEG's
 /// quantization cells are reachable from that size.
-pub(crate) fn confirm_sizes(
+pub fn confirm_sizes(
     verifications: &Verifications,
     analysis: &Analysis,
     sizes: (Option<usize>, Option<usize>),

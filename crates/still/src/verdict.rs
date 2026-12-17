@@ -2,9 +2,10 @@
 
 use std::fmt;
 
-use trures_core::{Analysis, AxisResult};
+use trures_core::{Analysis, AxisResult, Basis};
 
 use crate::evidence::SourceEvidence;
+use crate::proportional::ProportionalReport;
 
 const NO_UPSCALING: &str = "no upscaling detected";
 const TOO_SMALL: &str = "undetermined (image too small or flat)";
@@ -43,9 +44,30 @@ pub enum Verdict {
 }
 
 impl Verdict {
+    /// The verdict on a still: the proportional source when the reading rests on one scale
+    /// factor, otherwise the per-axis analysis, downgraded when the evidence does not confirm it.
+    pub fn of_still(
+        analysis: &Analysis,
+        proportional: Option<&ProportionalReport>,
+        basis: Option<Basis>,
+        evidence: Option<&SourceEvidence>,
+    ) -> Self {
+        let proportional_source = proportional
+            .and_then(|report| report.source)
+            .filter(|_| basis == Some(Basis::Proportional));
+        let verdict = match proportional_source {
+            Some(source) => Self::Upscaled {
+                width: source.width,
+                height: source.height,
+            },
+            None => Self::of(analysis),
+        };
+        verdict.with_evidence(evidence)
+    }
+
     /// Downgrades a found source size to [`Verdict::LikelyUpscaled`] when the evidence gathered
     /// for it does not confirm every upscaled axis. Without evidence the verdict stands.
-    pub(crate) fn with_evidence(self, evidence: Option<&SourceEvidence>) -> Self {
+    pub fn with_evidence(self, evidence: Option<&SourceEvidence>) -> Self {
         match (self, evidence) {
             (Self::Upscaled { width, height }, Some(evidence)) if !evidence.is_confirmed() => {
                 Self::LikelyUpscaled { width, height }

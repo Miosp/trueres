@@ -10,6 +10,7 @@ description = "File-level analysis orchestration shared by the command line and 
 
 [dependencies]
 trures-core.workspace = true
+trures-still.workspace = true
 trures-media.workspace = true
 directories.workspace = true
 serde.workspace = true

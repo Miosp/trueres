@@ -4,14 +4,14 @@
 //! steps the encoder used, so this walks the marker segments up to the first scan and reads the
 //! DQT and SOF segments. Entropy-coded data, restart markers and the scan layout are irrelevant.
 //!
-//! The decoded luma plane the table belongs to is the one [`crate::load_image_bytes`] returns:
+//! The decoded luma plane the table belongs to is the one `trures_media::load_image_bytes` returns:
 //! for YCbCr files the decoder outputs the Y component untouched and for grayscale files the
 //! single component, both as 8-bit codes (the plane holds `code / 255`; multiply by 255 and
 //! round, or use `trures_core::quant_consistency::to_code_domain`). The first frame component
 //! is the one these tables describe; for files whose first component is not luma (Adobe RGB
 //! JPEGs) the decoder's luma is a colour conversion and the table does not apply to it.
 
-use trures_core::quant_consistency::QuantTable;
+use crate::quant_consistency::QuantTable;
 
 const BLOCK_AREA: usize = 64;
 const MARKER_PREFIX: u8 = 0xFF;

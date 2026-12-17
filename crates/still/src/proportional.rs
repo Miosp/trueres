@@ -39,7 +39,7 @@ fn is_square(stretch: &f64) -> bool {
 
 /// The proportional report and the source size the verdict uses.
 #[derive(Debug, Clone, PartialEq)]
-pub(crate) struct Reading {
+pub struct Reading {
     pub report: ProportionalReport,
     pub resolution: Option<Resolution>,
 }
@@ -47,7 +47,7 @@ pub(crate) struct Reading {
 /// Reads `analysis` under each aspect hypothesis in `stretches` (see
 /// [`ProportionalReport::stretch`]) and keeps the one that explains it best: a proportional
 /// source over a per-axis one, then the stronger joint score.
-pub(crate) fn read(
+pub fn read(
     analysis: &Analysis,
     stretches: &[f64],
     params: &ProportionalParams,
@@ -103,7 +103,7 @@ fn outranks(challenger: &Reading, kept: &Reading) -> bool {
 /// Aspect hypotheses for a frame with sample aspect ratio `sar` (`"num:den"`, as ffprobe
 /// states it): the stored pixel aspect always, and the display aspect too when the pixels are
 /// not square.
-pub(crate) fn stretches_for(sar: Option<&str>) -> Vec<f64> {
+pub fn stretches_for(sar: Option<&str>) -> Vec<f64> {
     const SQUARE: f64 = 1.0;
     let ratio = sar.and_then(|text| {
         let (numerator, denominator) = text.split_once(':')?;
@@ -119,7 +119,7 @@ pub(crate) fn stretches_for(sar: Option<&str>) -> Vec<f64> {
 }
 
 /// The source size along `axis` that `resolution` reports as upscaled, if any.
-pub(crate) fn upscaled_size(
+pub fn upscaled_size(
     resolution: Option<&Resolution>,
     axis: &AxisResult,
     which: Axis,

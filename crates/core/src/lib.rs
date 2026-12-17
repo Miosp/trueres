@@ -11,6 +11,7 @@ pub mod dct;
 pub mod descale;
 mod detail;
 pub mod detect;
+pub mod jpeg_tables;
 pub mod plane;
 pub mod proportional;
 pub mod quant_consistency;

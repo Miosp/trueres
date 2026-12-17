@@ -1,0 +1,19 @@
+[package]
+name = "trures-still"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Still-image verdicts: detection, JPEG refinement, confirmation and the proportional reading, without I/O"
+
+[dependencies]
+trures-core.workspace = true
+serde.workspace = true
+
+[dev-dependencies]
+trures-core = { workspace = true, features = ["synth"] }
+
+[lib]
+bench = false

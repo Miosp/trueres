@@ -17,14 +17,14 @@ use trures_core::{Analysis, Axis, AxisResult, DetectorParams, MirrorStatistic, P
 const PEAKS_PER_STATISTIC: usize = 5;
 /// Peaks this close (in samples) are one candidate.
 const MERGE_DISTANCE: usize = 1;
-pub(crate) const CURVE_LINES: usize = 64;
+pub const CURVE_LINES: usize = 64;
 const CURVE_MIN_SIZE: usize = 64;
 const CURVE_SHORTEST_SPAN_DIVISOR: usize = 4;
 /// Evenly spaced sizes of the curve, before the sizes around candidates are added.
 const CURVE_COARSE_SIZES: usize = 80;
 /// Sizes added on each side of a candidate so its sharp dip is never stepped over.
 const CURVE_CANDIDATE_MARGIN: usize = 2;
-pub(crate) const FALLBACK_CURVE_KERNEL: Kernel = Kernel::MITCHELL;
+pub const FALLBACK_CURVE_KERNEL: Kernel = Kernel::MITCHELL;
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Checks {
@@ -74,7 +74,7 @@ pub struct DescaleCurve {
 }
 
 /// What the checks need from the analysis of one frame (or of all frames of a video).
-pub(crate) struct CheckInputs<'a> {
+pub struct CheckInputs<'a> {
     pub luma: &'a Plane,
     /// The analysis that decided the suggestion, with the detector parameters that produced it.
     pub primary: &'a Analysis,
@@ -87,7 +87,7 @@ pub(crate) struct CheckInputs<'a> {
 
 impl Checks {
     /// `None` when `inputs.cancel` fired; it is checked between axes and between candidates.
-    pub(crate) fn compute(inputs: &CheckInputs) -> Option<Self> {
+    pub fn compute(inputs: &CheckInputs) -> Option<Self> {
         let jpeg = |axis| inputs.testers?.axis(axis);
         Some(Self {
             width: AxisChecks::compute(inputs, Axis::Horizontal, jpeg(Axis::Horizontal))?,
@@ -263,7 +263,7 @@ fn merge_sizes(ranked: &[Vec<usize>]) -> Vec<usize> {
 /// Sizes at which to measure the descale error of an axis of `length` samples: an even spread
 /// over `max(length / 4, 64) .. length`, plus the neighbourhood of every candidate. The last
 /// size is `length - 1`: a fit with as many unknowns as samples proves nothing.
-pub(crate) fn curve_sizes(length: usize, candidates: &[usize]) -> Vec<usize> {
+pub fn curve_sizes(length: usize, candidates: &[usize]) -> Vec<usize> {
     let first = (length / CURVE_SHORTEST_SPAN_DIVISOR).max(CURVE_MIN_SIZE);
     let last = length.saturating_sub(1);
     if first >= last {

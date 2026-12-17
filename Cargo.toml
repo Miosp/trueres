@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/core", "crates/media", "crates/dataset", "crates/engine", "crates/cli", "crates/gui", "tools/gen-dataset"]
+members = ["crates/core", "crates/still", "crates/media", "crates/dataset", "crates/engine", "crates/cli", "crates/gui", "tools/gen-dataset"]
 
 [workspace.package]
 version = "0.1.0"
@@ -12,6 +12,7 @@ repository = "https://github.com/Miosp/trueres"
 
 [workspace.dependencies]
 trures-core = { path = "crates/core" }
+trures-still = { path = "crates/still" }
 trures-media = { path = "crates/media" }
 trures-dataset = { path = "crates/dataset" }
 trures-engine = { path = "crates/engine" }

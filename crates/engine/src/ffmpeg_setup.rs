@@ -8,7 +8,7 @@ use trures_media::ffmpeg::manifest::{Manifest, Platform};
 use trures_media::ffmpeg::resolve::{self, Resolved};
 use trures_media::ffmpeg::store;
 
-use crate::cancel::CancelToken;
+use trures_still::cancel::CancelToken;
 
 #[derive(Debug, thiserror::Error)]
 pub enum SetupError {
